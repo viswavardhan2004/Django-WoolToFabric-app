@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Wool Batches - WoolTrack{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2>Wool Batches</h2>
+            {% if user.is_authenticated and user.role == 'farmer' %}
+            <a href="{% url 'core:batch_create' %}" class="btn btn-primary">Add New Batch</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    {% if batches %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Batch ID</th>
+                                    <th>Farm</th>
+                                    <th>Type</th>
+                                    <th>Quantity (kg)</th>
+                                    <th>Quality</th>
+                                    <th>Production Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for batch in batches %}
+                                <tr>
+                                    <td><a href="{% url 'core:batch_detail' batch.batch_id %}">{{ batch.batch_id }}</a></td>
+                                    <td><a href="{% url 'core:farm_detail' batch.farm.id %}">{{ batch.farm.farm_name }}</a></td>
+                                    <td>{{ batch.wool_type }}</td>
+                                    <td>{{ batch.quantity_kg }}</td>
+                                    <td>{{ batch.get_quality_display }}</td>
+                                    <td>{{ batch.production_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'core:batch_detail' batch.batch_id %}" class="btn btn-sm btn-info">View</a>
+                                        <a href="{% url 'core:trace_batch' batch.batch_id %}" class="btn btn-sm btn-secondary">Trace</a>
+                                        {% if user.is_authenticated and user.role == 'farmer' and user == batch.farm.farmer %}
+                                        <a href="{% url 'core:batch_update' batch.batch_id %}" class="btn btn-sm btn-warning">Edit</a>
+                                        <a href="{% url 'core:batch_delete' batch.batch_id %}" class="btn btn-sm btn-danger">Delete</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center">No wool batches found.{% if user.is_authenticated and user.role == 'farmer' %} <a href="{% url 'core:batch_create' %}">Add your first batch</a>.{% endif %}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

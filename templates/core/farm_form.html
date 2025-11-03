@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if farm %}Edit{% else %}Add{% endif %} Farm - WoolTrack{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">{% if farm %}Edit{% else %}Add{% endif %} Farm</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_farm_name" class="form-label">Farm Name</label>
+                        <input type="text" class="form-control" id="id_farm_name" name="farm_name" value="{{ farm.farm_name|default:'' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_location" class="form-label">Location</label>
+                        <input type="text" class="form-control" id="id_location" name="location" value="{{ farm.location|default:'' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_size_acres" class="form-label">Size (acres)</label>
+                        <input type="number" step="0.01" class="form-control" id="id_size_acres" name="size_acres" value="{{ farm.size_acres|default:'' }}" required>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Save Farm</button>
+                        <a href="{% url 'core:dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

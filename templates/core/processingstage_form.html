@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.id %}Edit{% else %}Add{% endif %} Processing Stage - WoolTrack{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">{% if form.instance.id %}Edit{% else %}Add{% endif %} Processing Stage</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if not form.instance.id %}
+                    <div class="mb-3">
+                        <label for="id_batch" class="form-label">Wool Batch</label>
+                        <select class="form-select" id="id_batch" name="batch" required>
+                            <option value="" selected disabled>Select a wool batch</option>
+                            {% for batch in batches %}
+                            <option value="{{ batch.id }}" {% if request.GET.batch == batch.id|stringformat:"s" %}selected{% endif %}>{{ batch.batch_id }} - {{ batch.wool_type }} ({{ batch.farm.name }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_stage_type" class="form-label">Stage Type</label>
+                        <select class="form-select" id="id_stage_type" name="stage_type" required>
+                            <option value="" selected disabled>Select processing stage</option>
+                            <option value="cleaning">Cleaning</option>
+                            <option value="spinning">Spinning</option>
+                            <option value="dyeing">Dyeing</option>
+                            <option value="weaving">Weaving</option>
+                        </select>
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="id_status" class="form-label">Status</label>
+                        <select class="form-select" id="id_status" name="status" required>
+                            <option value="" selected disabled>Select status</option>
+                            <option value="pending" {% if form.instance.status == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="in_progress" {% if form.instance.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                            <option value="completed" {% if form.instance.status == 'completed' %}selected{% endif %}>Completed</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_start_date" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="id_start_date" name="start_date" value="{{ form.instance.start_date|date:'Y-m-d'|default:'' }}" {% if form.instance.status != 'pending' %}required{% endif %}>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_completion_date" class="form-label">Completion Date</label>
+                        <input type="date" class="form-control" id="id_completion_date" name="completion_date" value="{{ form.instance.completion_date|date:'Y-m-d'|default:'' }}" {% if form.instance.status == 'completed' %}required{% endif %}>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_notes" class="form-label">Notes</label>
+                        <textarea class="form-control" id="id_notes" name="notes" rows="3">{{ form.instance.notes|default:'' }}</textarea>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Save Processing Stage</button>
+                        <a href="{% url 'core:dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Show/hide date fields based on status
+    document.addEventListener('DOMContentLoaded', function() {
+        const statusSelect = document.getElementById('id_status');
+        const startDateInput = document.getElementById('id_start_date');
+        const completionDateInput = document.getElementById('id_completion_date');
+        
+        function updateDateFields() {
+            if (statusSelect.value === 'pending') {
+                startDateInput.required = false;
+                completionDateInput.required = false;
+            } else if (statusSelect.value === 'in_progress') {
+                startDateInput.required = true;
+                completionDateInput.required = false;
+            } else if (statusSelect.value === 'completed') {
+                startDateInput.required = true;
+                completionDateInput.required = true;
+            }
+        }
+        
+        statusSelect.addEventListener('change', updateDateFields);
+        updateDateFields();
+    });
+</script>
+{% endblock %}

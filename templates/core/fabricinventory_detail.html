@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Fabric Inventory - WoolTrack{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'core:woolbatch_detail' fabricinventory.batch.id %}">Batch {{ fabricinventory.batch.batch_id }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ fabricinventory.fabric_type }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Fabric Inventory Details</h4>
+                    <div>
+                        <a href="{% url 'core:trace_batch' fabricinventory.batch.id %}" class="btn btn-sm btn-secondary">Trace</a>
+                        {% if user.role == 'retailer' and user == fabricinventory.retailer %}
+                        <a href="{% url 'core:fabricinventory_update' fabricinventory.id %}" class="btn btn-sm btn-warning">Edit</a>
+                        <a href="{% url 'core:fabricinventory_delete' fabricinventory.id %}" class="btn btn-sm btn-danger">Delete</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Wool Batch:</div>
+                        <div class="col-md-8"><a href="{% url 'core:woolbatch_detail' fabricinventory.batch.id %}">{{ fabricinventory.batch.batch_id }}</a></div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Fabric Type:</div>
+                        <div class="col-md-8">{{ fabricinventory.fabric_type }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Quantity:</div>
+                        <div class="col-md-8">{{ fabricinventory.quantity_meters }} meters</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Status:</div>
+                        <div class="col-md-8">
+                            <span class="badge status-{{ fabricinventory.status }}">{{ fabricinventory.get_status_display }}</span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Retailer:</div>
+                        <div class="col-md-8">{{ fabricinventory.retailer.get_full_name|default:fabricinventory.retailer.username }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Completion Date:</div>
+                        <div class="col-md-8">{{ fabricinventory.completion_date|date:"F d, Y" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Price per Meter:</div>
+                        <div class="col-md-8">${{ fabricinventory.price_per_meter }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Total Value:</div>
+                        <div class="col-md-8">${{ total_value }}</div>
+                    </div>
+                    {% if fabricinventory.notes %}
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Notes:</div>
+                        <div class="col-md-8">{{ fabricinventory.notes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Wool Information</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-5 fw-bold">Farm:</div>
+                        <div class="col-md-7">{{ fabricinventory.batch.farm.name }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-5 fw-bold">Wool Type:</div>
+                        <div class="col-md-7">{{ fabricinventory.batch.wool_type }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-5 fw-bold">Quality:</div>
+                        <div class="col-md-7">{{ fabricinventory.batch.get_quality_display }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-5 fw-bold">Production:</div>
+                        <div class="col-md-7">{{ fabricinventory.batch.production_date|date:"M d, Y" }}</div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="{% url 'core:trace_batch' fabricinventory.batch.id %}" class="btn btn-secondary w-100">View Full Traceability</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

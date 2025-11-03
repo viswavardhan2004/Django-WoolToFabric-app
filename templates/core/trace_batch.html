@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Traceability - Batch {{ batch.batch_id }} - WoolTrack{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'core:batch_detail' batch.batch_id %}">Batch {{ batch.batch_id }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Traceability</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Complete Traceability for Batch {{ batch.batch_id }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="traceability-timeline">
+                        <!-- Farm Information -->
+                        <div class="timeline-section">
+                            <div class="timeline-header">
+                                <h5>Farm Origin</h5>
+                                <span class="badge bg-success">Verified</span>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Farm:</strong> {{ batch.farm.name }}</p>
+                                        <p><strong>Location:</strong> {{ batch.farm.location }}</p>
+                                        <p><strong>Farmer:</strong> {{ batch.farm.farmer.get_full_name|default:batch.farm.farmer.username }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Registration Date:</strong> {{ batch.farm.registration_date|date:"F d, Y" }}</p>
+                                        <p><strong>Farm Size:</strong> {{ batch.farm.size_acres }} acres</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wool Batch Information -->
+                        <div class="timeline-section">
+                            <div class="timeline-header">
+                                <h5>Wool Production</h5>
+                                <span class="badge bg-success">Verified</span>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Batch ID:</strong> {{ batch.batch_id }}</p>
+                                        <p><strong>Wool Type:</strong> {{ batch.wool_type }}</p>
+                                        <p><strong>Quality:</strong> {{ batch.get_quality_display }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Quantity:</strong> {{ batch.quantity_kg }} kg</p>
+                                        <p><strong>Production Date:</strong> {{ batch.production_date|date:"F d, Y" }}</p>
+                                        {% if batch.notes %}
+                                        <p><strong>Notes:</strong> {{ batch.notes }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Processing Stages -->
+                        {% if processing_stages %}
+                        {% for stage in processing_stages %}
+                        <div class="timeline-section">
+                            <div class="timeline-header">
+                                <h5>{{ stage.get_stage_type_display }}</h5>
+                                {% if stage.status == 'completed' %}
+                                <span class="badge bg-success">Completed</span>
+                                {% elif stage.status == 'in_progress' %}
+                                <span class="badge bg-warning text-dark">In Progress</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Pending</span>
+                                {% endif %}
+                            </div>
+                            <div class="timeline-content">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Manufacturer:</strong> {{ stage.manufacturer.get_full_name|default:stage.manufacturer.username }}</p>
+                                        {% if stage.start_date %}
+                                        <p><strong>Start Date:</strong> {{ stage.start_date|date:"F d, Y" }}</p>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        {% if stage.completion_date %}
+                                        <p><strong>Completion Date:</strong> {{ stage.completion_date|date:"F d, Y" }}</p>
+                                        {% endif %}
+                                        {% if stage.notes %}
+                                        <p><strong>Notes:</strong> {{ stage.notes }}</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="timeline-section">
+                            <div class="timeline-header">
+                                <h5>Processing</h5>
+                                <span class="badge bg-secondary">Not Started</span>
+                            </div>
+                            <div class="timeline-content">
+                                <p>No processing stages have been recorded for this batch yet.</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Fabric Information -->
+                        {% if fabrics %}
+                        {% for fabric in fabrics %}
+                        <div class="timeline-section">
+                            <div class="timeline-header">
+                                <h5>Fabric Production</h5>
+                                <span class="badge bg-success">Completed</span>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Fabric Type:</strong> {{ fabric.fabric_type }}</p>
+                                        <p><strong>Quantity:</strong> {{ fabric.quantity_meters }} meters</p>
+                                        <p><strong>Status:</strong> {{ fabric.get_status_display }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Retailer:</strong> {{ fabric.retailer.get_full_name|default:fabric.retailer.username }}</p>
+                                        <p><strong>Completion Date:</strong> {{ fabric.completion_date|date:"F d, Y" }}</p>
+                                        <p><strong>Price per Meter:</strong> ${{ fabric.price_per_meter }}</p>
+                                    </div>
+                                </div>
+                                {% if fabric.notes %}
+                                <div class="row">
+                                    <div class="col-12">
+                                        <p><strong>Notes:</strong> {{ fabric.notes }}</p>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                        {% else %}
+                        <div class="timeline-section">
+                            <div class="timeline-header">
+                                <h5>Fabric Production</h5>
+                                <span class="badge bg-secondary">Not Started</span>
+                            </div>
+                            <div class="timeline-content">
+                                <p>No fabric has been produced from this batch yet.</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <a href="{% url 'core:batch_detail' batch.batch_id %}" class="btn btn-secondary">Back to Batch Details</a>
+            {% if user.role == 'manufacturer' and not all_stages_completed %}
+            <a href="{% url 'core:processing_create' %}?batch={{ batch.batch_id }}" class="btn btn-primary">Add Processing Stage</a>
+            {% endif %}
+            {% if user.role == 'retailer' and all_stages_completed and not fabrics %}
+            <a href="{% url 'core:inventory_create' %}?batch={{ batch.batch_id }}" class="btn btn-primary">Add to Fabric Inventory</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

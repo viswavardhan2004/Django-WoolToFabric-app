@@ -1,0 +1,118 @@
+
+{% extends 'base.html' %}
+
+{% block title %}WoolTrack - Farm to Fabric Traceability{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="container">
+        <h1>🧶 WoolTrack</h1>
+        <p>Track the journey of wool from farm to fabric with complete transparency and traceability. Experience the future of sustainable wool production.</p>
+        {% if not user.is_authenticated %}
+            <div>
+                <a href="{% url 'core:register' %}" class="btn btn-primary btn-lg me-3">Get Started</a>
+                <a href="{% url 'core:login' %}" class="btn btn-outline-light btn-lg">Login</a>
+            </div>
+        {% else %}
+            <a href="{% url 'core:dashboard' %}" class="btn btn-primary btn-lg">Go to Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <div class="row text-center mb-5">
+        <div class="col-12">
+            <h2>Complete Wool Traceability Solution</h2>
+            <p class="lead">WoolTrack provides end-to-end visibility of the wool supply chain from farm to finished fabric.</p>
+        </div>
+    </div>
+    
+    <div class="row mb-5">
+        <div class="col-md-4 mb-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <div class="feature-icon">🌾</div>
+                    <h3>For Farmers</h3>
+                    <p>Register your farms, record wool production details, and track your wool batches throughout the entire supply chain with real-time updates.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <div class="feature-icon">🏭</div>
+                    <h3>For Manufacturers</h3>
+                    <p>Update processing stages for each wool batch, from cleaning and spinning to dyeing and weaving. Monitor quality at every step.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <div class="feature-icon">🛍️</div>
+                    <h3>For Retailers</h3>
+                    <p>Manage fabric inventory and access the complete traceability chain from wool origin to finished product. Build customer trust.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h2>Why Choose WoolTrack?</h2>
+        </div>
+    </div>
+    
+    <div class="row mb-5">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h4>✨ Complete Transparency</h4>
+                    <p>Track every step of the wool journey from farm to fabric with detailed records, timestamps, and quality certifications.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h4>🎯 Quality Assurance</h4>
+                    <p>Verify the quality and origin of wool products with confidence through our detailed tracking and verification system.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h4>🌱 Sustainable Practices</h4>
+                    <p>Support and promote sustainable wool production by providing complete visibility into the entire supply chain ecosystem.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h4>🤝 Consumer Trust</h4>
+                    <p>Build consumer confidence by offering complete traceability information and authenticity verification for your wool products.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <div class="card" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(20, 184, 166, 0.05) 100%); border: 2px solid var(--primary-color);">
+                <div class="card-body py-5">
+                    <h2>Ready to get started?</h2>
+                    <p class="lead mb-4">Join WoolTrack today and transform your wool supply chain with complete traceability and transparency.</p>
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'core:register' %}" class="btn btn-primary btn-lg">Sign Up Now</a>
+                    {% else %}
+                        <a href="{% url 'core:dashboard' %}" class="btn btn-primary btn-lg">Go to Dashboard</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

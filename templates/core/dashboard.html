@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - WoolTrack{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 style="font-weight: 800; color: var(--dark-color);">Welcome, {{ user.first_name|default:user.username }} 👋</h1>
+            <p class="lead" style="color: var(--gray-600);">{{ user.get_role_display }} Dashboard</p>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card primary">
+                <div class="card-body">
+                    <h5 class="card-title stat-label">Total Wool Batches</h5>
+                    <p class="stat-number">{{ total_batches }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card warning">
+                <div class="card-body">
+                    <h5 class="card-title stat-label">Batches in Processing</h5>
+                    <p class="stat-number">{{ processing_batches }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card stat-card success">
+                <div class="card-body">
+                    <h5 class="card-title stat-label">Completed Fabrics</h5>
+                    <p class="stat-number">{{ completed_fabrics }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role-specific sections -->
+    {% if user.role == 'farmer' %}
+    <!-- Farmer Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">🌾 My Farms</h4>
+                    <a href="{% url 'core:farm_create' %}" class="btn btn-sm btn-primary">+ Add New Farm</a>
+                </div>
+                <div class="card-body">
+                    {% if farms %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Location</th>
+                                    <th>Size (acres)</th>
+                                    <th>Registration Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for farm in farms %}
+                                <tr>
+                                    <td><strong>{{ farm.farm_name }}</strong></td>
+                                    <td>{{ farm.location }}</td>
+                                    <td>{{ farm.size_acres }}</td>
+                                    <td>{{ farm.registration_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'core:farm_detail' farm.id %}" class="btn btn-sm btn-info">View</a>
+                                        <a href="{% url 'core:farm_update' farm.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p style="color: var(--gray-600);">You haven't registered any farms yet. <a href="{% url 'core:farm_create' %}" style="color: var(--primary-color); font-weight: 600;">Add your first farm</a>.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">🧶 My Wool Batches</h4>
+                    <a href="{% url 'core:batch_create' %}" class="btn btn-sm btn-primary">+ Add New Batch</a>
+                </div>
+                <div class="card-body">
+                    {% if wool_batches %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Batch ID</th>
+                                    <th>Farm</th>
+                                    <th>Type</th>
+                                    <th>Quantity (kg)</th>
+                                    <th>Quality</th>
+                                    <th>Production Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for batch in wool_batches %}
+                                <tr>
+                                    <td><strong>{{ batch.batch_id }}</strong></td>
+                                    <td>{{ batch.farm.farm_name }}</td>
+                                    <td>{{ batch.wool_type }}</td>
+                                    <td>{{ batch.quantity_kg }}</td>
+                                    <td>{{ batch.get_quality_display }}</td>
+                                    <td>{{ batch.production_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'core:batch_detail' batch.batch_id %}" class="btn btn-sm btn-info">View</a>
+                                        <a href="{% url 'core:batch_update' batch.batch_id %}" class="btn btn-sm btn-warning">Edit</a>
+                                        <a href="{% url 'core:trace_batch' batch.batch_id %}" class="btn btn-sm btn-secondary">Trace</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p style="color: var(--gray-600);">You haven't recorded any wool batches yet. <a href="{% url 'core:batch_create' %}" style="color: var(--primary-color); font-weight: 600;">Add your first batch</a>.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if user.role == 'manufacturer' %}
+    <!-- Manufacturer Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">🏭 Processing Stages</h4>
+                    <a href="{% url 'core:processing_create' %}" class="btn btn-sm btn-primary">+ Add New Stage</a>
+                </div>
+                <div class="card-body">
+                    {% if processing_stages %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Batch ID</th>
+                                    <th>Stage</th>
+                                    <th>Status</th>
+                                    <th>Start Date</th>
+                                    <th>Completion Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stage in processing_stages %}
+                                <tr>
+                                    <td><strong>{{ stage.batch.batch_id }}</strong></td>
+                                    <td>{{ stage.get_stage_type_display }}</td>
+                                    <td>
+                                        <span class="badge status-{{ stage.status }}">{{ stage.get_status_display }}</span>
+                                    </td>
+                                    <td>{{ stage.start_date|date:"M d, Y" }}</td>
+                                    <td>{{ stage.completion_date|date:"M d, Y"|default:"In Progress" }}</td>
+                                    <td>
+                                        <a href="{% url 'core:processing_detail' stage.id %}" class="btn btn-sm btn-info">View</a>
+                                        <a href="{% url 'core:processing_update' stage.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                        <a href="{% url 'core:trace_batch' stage.batch.batch_id %}" class="btn btn-sm btn-secondary">Trace</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p style="color: var(--gray-600);">You haven't recorded any processing stages yet. <a href="{% url 'core:processing_create' %}" style="color: var(--primary-color); font-weight: 600;">Add your first stage</a>.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">📦 Available Wool Batches</h4>
+                </div>
+                <div class="card-body">
+                    {% if available_batches %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Batch ID</th>
+                                    <th>Farm</th>
+                                    <th>Type</th>
+                                    <th>Quantity (kg)</th>
+                                    <th>Quality</th>
+                                    <th>Production Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for batch in available_batches %}
+                                <tr>
+                                    <td><strong>{{ batch.batch_id }}</strong></td>
+                                    <td>{{ batch.farm.farm_name }}</td>
+                                    <td>{{ batch.wool_type }}</td>
+                                    <td>{{ batch.quantity_kg }}</td>
+                                    <td>{{ batch.get_quality_display }}</td>
+                                    <td>{{ batch.production_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'core:batch_detail' batch.batch_id %}" class="btn btn-sm btn-info">View</a>
+                                        <a href="{% url 'core:processing_create' %}?batch={{ batch.batch_id }}" class="btn btn-sm btn-primary">Process</a>
+                                        <a href="{% url 'core:trace_batch' batch.batch_id %}" class="btn btn-sm btn-secondary">Trace</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p style="color: var(--gray-600);">There are no available wool batches for processing at this time.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if user.role == 'retailer' %}
+    <!-- Retailer Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">🛍️ Fabric Inventory</h4>
+                    <a href="{% url 'core:inventory_create' %}" class="btn btn-sm btn-primary">+ Add New Fabric</a>
+                </div>
+                <div class="card-body">
+                    {% if fabrics %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Batch ID</th>
+                                    <th>Fabric Type</th>
+                                    <th>Quantity (m)</th>
+                                    <th>Status</th>
+                                    <th>Price/m</th>
+                                    <th>Completion Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fabric in fabrics %}
+                                <tr>
+                                    <td><strong>{{ fabric.batch.batch_id }}</strong></td>
+                                    <td>{{ fabric.fabric_type }}</td>
+                                    <td>{{ fabric.quantity_meters }}</td>
+                                    <td>
+                                        <span class="badge status-{{ fabric.status }}">{{ fabric.get_status_display }}</span>
+                                    </td>
+                                    <td>${{ fabric.price_per_meter }}</td>
+                                    <td>{{ fabric.completion_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'core:inventory_detail' fabric.id %}" class="btn btn-sm btn-info">View</a>
+                                        <a href="{% url 'core:inventory_update' fabric.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                        <a href="{% url 'core:trace_batch' fabric.batch.batch_id %}" class="btn btn-sm btn-secondary">Trace</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p style="color: var(--gray-600);">You haven't added any fabrics to your inventory yet. <a href="{% url 'core:inventory_create' %}" style="color: var(--primary-color); font-weight: 600;">Add your first fabric</a>.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">✅ Completed Processing Stages</h4>
+                </div>
+                <div class="card-body">
+                    {% if completed_stages %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Batch ID</th>
+                                    <th>Stage</th>
+                                    <th>Manufacturer</th>
+                                    <th>Completion Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stage in completed_stages %}
+                                <tr>
+                                    <td><strong>{{ stage.batch.batch_id }}</strong></td>
+                                    <td>{{ stage.get_stage_type_display }}</td>
+                                    <td>{{ stage.manufacturer.username }}</td>
+                                    <td>{{ stage.completion_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'core:processingstage_detail' stage.id %}" class="btn btn-sm btn-info">View</a>
+                                        <a href="{% url 'core:fabricinventory_create' %}?batch={{ stage.batch.id }}" class="btn btn-sm btn-primary">Add to Inventory</a>
+                                        <a href="{% url 'core:trace_batch' stage.batch.id %}" class="btn btn-sm btn-secondary">Trace</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p style="color: var(--gray-600);">There are no completed processing stages available at this time.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Batch {{ batch.batch_id }} - WoolTrack{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'core:farm_detail' batch.farm.id %}">{{ batch.farm.farm_name }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Batch {{ batch.batch_id }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Wool Batch Details</h4>
+                    <div>
+                        <a href="{% url 'core:trace_batch' batch.batch_id %}" class="btn btn-sm btn-secondary">Trace</a>
+                        {% if user.role == 'farmer' and user == batch.farm.farmer %}
+                        <a href="{% url 'core:batch_update' batch.batch_id %}" class="btn btn-sm btn-warning">Edit</a>
+                        <a href="{% url 'core:batch_delete' batch.batch_id %}" class="btn btn-sm btn-danger">Delete</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Batch ID:</div>
+                        <div class="col-md-8">{{ batch.batch_id }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Farm:</div>
+                        <div class="col-md-8"><a href="{% url 'core:farm_detail' batch.farm.id %}">{{ batch.farm.farm_name }}</a></div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Wool Type:</div>
+                        <div class="col-md-8">{{ batch.wool_type }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Quantity:</div>
+                        <div class="col-md-8">{{ batch.quantity_kg }} kg</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Quality:</div>
+                        <div class="col-md-8">{{ batch.get_quality_display }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Production Date:</div>
+                        <div class="col-md-8">{{ batch.production_date|date:"F d, Y" }}</div>
+                    </div>
+                    {% if batch.notes %}
+                    <div class="row mb-3">
+                        <div class="col-md-4 fw-bold">Notes:</div>
+                        <div class="col-md-8">{{ batch.notes }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Processing Status</h4>
+                </div>
+                <div class="card-body">
+                    {% if processing_stages %}
+                    <div class="timeline">
+                        {% for stage in processing_stages %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker {% if stage.status == 'completed' %}completed{% elif stage.status == 'in_progress' %}in-progress{% else %}pending{% endif %}"></div>
+                            <div class="timeline-content">
+                                <h5>{{ stage.get_stage_type_display }}</h5>
+                                <p class="mb-1">
+                                    <span class="badge status-{{ stage.status }}">{{ stage.get_status_display }}</span>
+                                </p>
+                                {% if stage.start_date %}
+                                <p class="mb-1 small">Started: {{ stage.start_date|date:"M d, Y" }}</p>
+                                {% endif %}
+                                {% if stage.completion_date %}
+                                <p class="mb-1 small">Completed: {{ stage.completion_date|date:"M d, Y" }}</p>
+                                {% endif %}
+                                {% if stage.manufacturer %}
+                                <p class="mb-1 small">By: {{ stage.manufacturer.get_full_name|default:stage.manufacturer.username }}</p>
+                                {% endif %}
+                                {% if user.role == 'manufacturer' and stage.status != 'completed' %}
+                                <a href="{% url 'core:processing_update' stage.id %}" class="btn btn-sm btn-warning mt-2">Update Status</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p>No processing stages have been recorded for this batch yet.</p>
+                    {% if user.role == 'manufacturer' %}
+                    <a href="{% url 'core:processing_create' %}?batch={{ batch.id }}" class="btn btn-primary">Start Processing</a>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if fabric_inventory %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Fabric Inventory</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Fabric Type</th>
+                                    <th>Quantity (m)</th>
+                                    <th>Status</th>
+                                    <th>Price/m</th>
+                                    <th>Retailer</th>
+                                    <th>Completion Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fabric in fabric_inventory %}
+                                <tr>
+                                    <td>{{ fabric.fabric_type }}</td>
+                                    <td>{{ fabric.quantity_meters }}</td>
+                                    <td>
+                                        <span class="badge status-{{ fabric.status }}">{{ fabric.get_status_display }}</span>
+                                    </td>
+                                    <td>${{ fabric.price_per_meter }}</td>
+                                    <td>{{ fabric.retailer.get_full_name|default:fabric.retailer.username }}</td>
+                                    <td>{{ fabric.completion_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'core:inventory_detail' fabric.id %}" class="btn btn-sm btn-info">View</a>
+                                        {% if user.role == 'retailer' and user == fabric.retailer %}
+                                        <a href="{% url 'core:inventory_update' fabric.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

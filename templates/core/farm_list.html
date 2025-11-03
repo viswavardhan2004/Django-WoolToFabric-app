@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}My Farms - WoolTrack{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">My Farms</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">My Farms</h4>
+                    <a href="{% url 'core:farm_create' %}" class="btn btn-primary">Add New Farm</a>
+                </div>
+                <div class="card-body">
+                    {% if farms %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Farm Name</th>
+                                    <th>Location</th>
+                                    <th>Size (acres)</th>
+                                    <th>Registration Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for farm in farms %}
+                                <tr>
+                                    <td>{{ farm.farm_name }}</td>
+                                    <td>{{ farm.location }}</td>
+                                    <td>{{ farm.size_acres }}</td>
+                                    <td>{{ farm.registration_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'core:farm_detail' farm.id %}" class="btn btn-sm btn-info">View</a>
+                                        <a href="{% url 'core:farm_update' farm.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                        <a href="{% url 'core:farm_delete' farm.id %}" class="btn btn-sm btn-danger">Delete</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <p class="mb-0">You haven't registered any farms yet. <a href="{% url 'core:farm_create' %}" class="alert-link">Add your first farm</a>.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

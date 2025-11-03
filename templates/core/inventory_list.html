@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Fabric Inventory - WoolTrack{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2>Fabric Inventory</h2>
+            <a href="{% url 'core:inventory_create' %}" class="btn btn-primary">Add New Fabric</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    {% if inventory_list %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Fabric Type</th>
+                                    <th>Batch ID</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                    <th>Completion Date</th>
+                                    <th>Price/Meter</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inventory in inventory_list %}
+                                <tr>
+                                    <td>{{ inventory.fabric_type }}</td>
+                                    <td><a href="{% url 'core:batch_detail' inventory.batch.batch_id %}">{{ inventory.batch.batch_id }}</a></td>
+                                    <td>{{ inventory.quantity_meters }} meters</td>
+                                    <td><span class="badge status-{{ inventory.status }}">{{ inventory.get_status_display }}</span></td>
+                                    <td>{{ inventory.completion_date|date:"M d, Y" }}</td>
+                                    <td>${{ inventory.price_per_meter }}</td>
+                                    <td>
+                                        <a href="{% url 'core:inventory_detail' inventory.id %}" class="btn btn-sm btn-info">View</a>
+                                        {% if user.role == 'retailer' and user == inventory.retailer %}
+                                        <a href="{% url 'core:inventory_update' inventory.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                        <a href="{% url 'core:inventory_delete' inventory.id %}" class="btn btn-sm btn-danger">Delete</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center">No fabric inventory items found. <a href="{% url 'core:inventory_create' %}">Add your first fabric</a>.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

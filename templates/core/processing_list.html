@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Processing Stages - WoolTrack{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Processing Stages</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Processing Stages</h4>
+                    {% if user.role == 'manufacturer' %}
+                    <a href="{% url 'core:processing_create' %}" class="btn btn-primary">Add New Stage</a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if processing_stages %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Batch ID</th>
+                                    <th>Stage Type</th>
+                                    <th>Status</th>
+                                    <th>Manufacturer</th>
+                                    <th>Start Date</th>
+                                    <th>Completion Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stage in processing_stages %}
+                                <tr>
+                                    <td>{{ stage.batch.batch_id }}</td>
+                                    <td>{{ stage.get_stage_type_display }}</td>
+                                    <td>
+                                        <span class="badge status-{{ stage.status }}">{{ stage.get_status_display }}</span>
+                                    </td>
+                                    <td>{{ stage.manufacturer.username }}</td>
+                                    <td>{{ stage.start_date|date:"M d, Y" }}</td>
+                                    <td>{{ stage.completion_date|date:"M d, Y"|default:"In Progress" }}</td>
+                                    <td>
+                                        <a href="{% url 'core:processing_detail' stage.id %}" class="btn btn-sm btn-info">View</a>
+                                        {% if user.role == 'manufacturer' %}
+                                        <a href="{% url 'core:processing_update' stage.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <p class="mb-0">No processing stages found.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
